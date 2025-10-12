@@ -1,0 +1,5 @@
+# Exclude IDE metadata
+/.idea/
+
+# Exclude Jupyter Notebook checkpoints
+**/.ipynb_checkpoints/
