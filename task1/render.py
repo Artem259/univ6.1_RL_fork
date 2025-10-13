@@ -9,7 +9,7 @@ torch.manual_seed(0) # set random seed
 
 device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
 
-model_file = sys.argv[1] if len(sys.argv) > 1 else "checkpoint_best.pth"
+model_file = sys.argv[1]
 state_dict = torch.load(model_file)
 
 policy = Policy()
@@ -18,7 +18,7 @@ policy = policy.to(device)
 
 def show_smart_agent():
     env = gym.make('Acrobot-v1', render_mode="rgb_array")
-    env = RecordVideo(env, video_folder="video", disable_logger=True)
+    env = RecordVideo(env, video_folder="out/video", disable_logger=True)
     state, _ = env.reset()
     actions = []
     score = 0
@@ -35,8 +35,8 @@ def show_smart_agent():
 
     env.close()
 
-    with mp.VideoFileClip("video/rl-video-episode-0.mp4") as clip:
-        clip.write_gif("animation.gif", logger=None)
+    with mp.VideoFileClip("out/video/rl-video-episode-0.mp4") as clip:
+        clip.write_gif("out/animation.gif", logger=None)
 
 if __name__ == '__main__':
     show_smart_agent()

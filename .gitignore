@@ -4,5 +4,4 @@
 # Exclude Jupyter Notebook checkpoints
 **/.ipynb_checkpoints/
 
-/gymnasium/checkpoint.pth
-/gymnasium/video/
+/task1/out/video/

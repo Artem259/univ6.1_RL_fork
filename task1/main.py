@@ -62,7 +62,7 @@ def reinforce(env, policy, optimizer, n_episodes=1000, max_t=1000, gamma=1.0, pr
         optimizer.step()
 
         if i_episode % print_every == 0:
-            torch.save(policy.state_dict(), 'checkpoint.pth')
+            torch.save(policy.state_dict(), 'out/checkpoint.pth')
             print('Episode {}\tAverage Score: {:.2f}'.format(i_episode, np.mean(scores_deque)))
     return scores
 
