@@ -126,7 +126,7 @@ def test(env, optimal_policy, render=True):
 if __name__ == '__main__':
     # show_random_agent()
 
-    env = gym.make('FrozenLake-v1', desc=None, map_name="4x4", is_slippery=True)
+    env = gym.make('FrozenLake-v1', desc=None, map_name="4x4", is_slippery=True, render_mode="rgb_array")
 
     optimal_policy = policy_iteration(env)
     print(optimal_policy)

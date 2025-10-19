@@ -1,6 +1,5 @@
 import gymnasium as gym
 import numpy as np
-from gymnasium.envs.toy_text.frozen_lake import generate_random_map
 
 import time
 
@@ -43,12 +42,6 @@ def value_iteration(env, num_iterations=1000, threshold=1e-20, gamma=0.99):
                         for a in range(env.action_space.n)]
 
             value_table[s] = max(Q_values)
-
-        print(value_table[0:4])
-        print(value_table[4:8])
-        print(value_table[8:12])
-        print(value_table[12:16])
-        print("***************************")
 
         # after computing the value table, that is, value of all the states, we check whether the
         # difference between value table obtained in the current iteration and previous iteration is
@@ -115,24 +108,17 @@ def test(env, optimal_policy, render=True):
 
 if __name__ == '__main__':
     desc=None
-    # desc=generate_random_map(size=8)
-    env = gym.make('FrozenLake-v1', desc=desc, is_slippery=True)
+    env = gym.make('FrozenLake-v1', desc=desc, is_slippery=True, render_mode="rgb_array")
     # env.seed(42)
 
-    # show_random_agent(env)
-    # env.P[1][1][2] = (1 / 3, 2, 1.0, False)
-    # env.P[1][2][1] = (1/3, 2, 1.0, False)
-    # env.P[1][3][0] = (1 / 3, 2, 1.0, False)
-    #
-    # env.P[3][0][1] = (1/3, 2, 1.0, False)
-    # env.P[3][1][0] = (1 / 3, 2, 1.0, False)
-    # env.P[3][3][2] = (1 / 3, 2, 1.0, False)
-    #
-    # env.P[6][0][0] = (1/3, 2, 1.0, False)
-    # env.P[6][2][2] = (1 / 3, 2, 1.0, False)
-    # env.P[6][3][1] = (1 / 3, 2, 1.0, False)
-
     optimal_value_function = value_iteration(env=env)
+
+    print("***************************")
+    print(optimal_value_function[0:4])
+    print(optimal_value_function[4:8])
+    print(optimal_value_function[8:12])
+    print(optimal_value_function[12:16])
+    print("***************************")
 
     optimal_policy = extract_policy(env, optimal_value_function)
 
