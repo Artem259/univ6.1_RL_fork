@@ -132,7 +132,7 @@ if __name__ == '__main__':
     for _ in range(5000):
         total_reward, counter = test(env, optimal_policy, render=False)
         sum_reward += total_reward
-        if sum_reward > 0:
+        if total_reward > 0:
             counter_sum += counter
 
 
