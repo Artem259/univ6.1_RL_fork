@@ -113,19 +113,20 @@ if __name__ == '__main__':
 
     optimal_value_function = value_iteration(env=env)
 
-    print("***************************")
+    print("******************** Optimal Value Function (Grid View) ******************")
     print(optimal_value_function[0:4])
     print(optimal_value_function[4:8])
     print(optimal_value_function[8:12])
     print(optimal_value_function[12:16])
-    print("***************************")
+    print("**************************************************************************")
 
     optimal_policy = extract_policy(env, optimal_value_function)
 
-    print(optimal_policy)
+    print("Optimal Policy:", optimal_policy)
 
     total_reward = test(env, optimal_policy)
-    print(total_reward)
+    reward, steps = total_reward
+    print("Total reward and steps from a single test run:", reward, steps)
 
     sum_reward = 0
     counter_sum = 0
@@ -136,7 +137,9 @@ if __name__ == '__main__':
             counter_sum += counter
 
 
-    print(sum_reward / 5000)
-    print(counter_sum / sum_reward)
+    print("Average reward over 5000 episodes:", sum_reward / 5000)
+
+    num_successes = sum_reward
+    print("Average number of steps per successful episode:", counter_sum / num_successes)
 
     env.close()

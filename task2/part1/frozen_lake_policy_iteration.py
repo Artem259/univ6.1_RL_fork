@@ -129,17 +129,17 @@ if __name__ == '__main__':
     env = gym.make('FrozenLake-v1', desc=None, map_name="4x4", is_slippery=True, render_mode="rgb_array")
 
     optimal_policy = policy_iteration(env)
-    print(optimal_policy)
+    print("Optimal Policy:", optimal_policy)
 
     total_reward = test(env, optimal_policy)
-    print(total_reward)
+    print("Total reward from a single test run:", total_reward)
 
     sum_reward = 0
     for _ in range(5000):
         total_reward = test(env, optimal_policy, render=False)
         sum_reward += total_reward
 
-    print(sum_reward / 5000)
+    print("Average reward over 5000 episodes:", sum_reward / 5000)
 
 
     env.close()
