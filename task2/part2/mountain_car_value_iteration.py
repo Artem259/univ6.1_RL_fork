@@ -90,13 +90,13 @@ def test(env, optimal_policy, render=True):
     return total_reward, steps
 
 
-def start(bins, gamma, episodes, computation_method, verbose=True):
+def start(bins, gamma, episodes, computation_method, plt_title="", verbose=True):
     env = make_env(bins=bins, computation_method=computation_method, render_mode="rgb_array")
     print("Observation Space:", env.observation_space, '\n')
 
     optimal_value_function = value_iteration(env, gamma=gamma)
     optimal_policy = extract_policy(env, optimal_value_function, gamma=gamma)
-    show_policy_heatmap(optimal_policy, env)
+    show_policy_heatmap(optimal_policy, env, plt_title=plt_title)
 
     print("Running test:")
     render_mode = "human" if verbose else "rgb_array"
