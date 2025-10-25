@@ -65,7 +65,8 @@ class DiscreteMountainCar(gym.Env):
         return self.bins2observation(*self.state2bins(state))
 
     def _compute_reward(self, state, reward, terminated):
-        return 1 if terminated else 0
+        # return 1 if terminated else 0
+        return -1 + (self.state2observation(state)[0] + 1.2) * 10
 
     def reset(self, *args, **kwargs):
         """Reset base env first, then update discrete internal state."""

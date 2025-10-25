@@ -12,11 +12,9 @@ from tools import show_policy_heatmap
 max_episode_steps = 500
 
 def epsilon_greedy_policy(state, Q, env, epsilon):
-    pos_idx, vel_idx = env.state2bins(state)
-    vel = vel_idx - (env.bins[1] // 2)
+    # pos_idx, vel_idx = env.state2bins(state)
+    # vel = vel_idx - (env.bins[1] // 2)
     if random.uniform(0, 1) < epsilon:
-        if abs(vel) > 1:
-            return 0 if vel < 0 else 2
         return env.action_space.sample()
     else:
         return max(range(env.action_space.n), key=lambda x: Q[(state, x)])
