@@ -12,8 +12,6 @@ from tools import show_policy_heatmap
 max_episode_steps = 500
 
 def epsilon_greedy_policy(state, Q, env, epsilon):
-    # pos_idx, vel_idx = env.state2bins(state)
-    # vel = vel_idx - (env.bins[1] // 2)
     if random.uniform(0, 1) < epsilon:
         return env.action_space.sample()
     else:
@@ -38,7 +36,7 @@ def generate_episode(Q, epsilon):
         # t += 1
 
         # store the state, action, reward in the episode list
-        episode.append((state, action, reward))
+        episode.append((state, action, reward, terminated))
 
         # if the next state is a final state then break the loop else update the next state to the current
         # state
@@ -83,7 +81,7 @@ def test_policy(policy, env):
 
 
 if __name__ == '__main__':
-    bins = (40, 19)
+    bins = (40, 20)
     render_mode = 'rgb_array'
     env = DiscreteMountainCar(bins=bins, render_mode=render_mode)
     env.env._max_episode_steps = max_episode_steps
@@ -96,26 +94,26 @@ if __name__ == '__main__':
 
     window_size = 100
     # num_iterations = 100_000  # 15 min
-    num_iterations = 5_000
+    num_iterations = 50_000
     pbar = tqdm(range(num_iterations))
     for i in pbar:
-        epsilon = 1 - i / num_iterations
+        epsilon = max(0.1, 1 - (i / num_iterations) ** 2)
         episode = generate_episode(Q, epsilon)
 
         # get all the state-action pairs in the episode
-        all_state_action_pairs = [(s, a) for (s, a, r) in episode]
+        all_state_action_pairs = [(s, a) for (s, a, r, _) in episode]
 
         # store all the rewards obtained in the episode in the rewards list
-        rewards = [r for (s, a, r) in episode]
+        rewards = [r for (s, a, r, _) in episode]
 
-        is_success = 1 if rewards[-1] == 1 else 0
+        is_success = 1 if episode[-1][3] else 0
         if len(moving_successes) == window_size:
             moving_successes.pop(0)
         moving_successes.append(is_success)
         pbar.set_postfix({'success_rate': f'{np.mean(moving_successes):.2f}'})
 
         # for each step in the episode
-        for t, (state, action, reward) in enumerate(episode):
+        for t, (state, action, reward, _) in enumerate(episode):
 
             # if the state-action pair is occurring for the first time in the episode
             if not (state, action) in all_state_action_pairs[0:t]:
