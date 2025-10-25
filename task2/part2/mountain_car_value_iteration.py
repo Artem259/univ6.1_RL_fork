@@ -45,6 +45,7 @@ def extract_policy(env, value_table, gamma=0.9):
     # first, we initialize the policy with zeros, that is, first, we set the actions for all the states to
     # be zero
     policy = np.zeros(env.observation_space.n)
+    policy.fill(np.nan)
 
     # now, we compute the Q function using the optimal value function obtained from the
     # previous step. After computing the Q function, we can extract policy by selecting action which has
