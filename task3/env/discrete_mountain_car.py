@@ -77,14 +77,12 @@ class DiscreteMountainCar(gym.Env):
 
     def _compute_reward(self, state, reward, terminated):
         pos, vel = self.state2observation(state)
-        pos_norm, vel_norm = self._normalize_with_edges(pos, vel)
+        potential_energy = np.cos(3 * pos) * 0.0025
+        kinetic_energy = 0.5 * vel ** 2
 
-        pos_weight = 1.0  # weight for position
-        vel_weight = 0.5  # weight for velocity
-        r = pos_weight * pos_norm + vel_weight * vel_norm
-
+        r = kinetic_energy - potential_energy  # simulate physics energy increase
         if terminated:
-            r += 1.0
+            r += 1000.0
         return r
 
     def reset(self, *args, **kwargs):
