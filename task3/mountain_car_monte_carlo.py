@@ -1,7 +1,8 @@
 import gym
 import numpy as np
 import pandas as pd
-from collections import defaultdict
+import matplotlib.pyplot as plt
+from collections import defaultdict, deque
 import random
 
 from tqdm import tqdm
@@ -90,9 +91,13 @@ if __name__ == '__main__':
     total_return = defaultdict(float)
 
     N = defaultdict(int)
-    moving_successes = []
 
     window_size = 100
+    moving_successes = deque(maxlen=window_size)
+    success_rates = []
+    epsilons = []
+    episodes = []
+
     # num_iterations = 100_000  # 15 min
     num_iterations = 50_000
     pbar = tqdm(range(num_iterations))
@@ -107,10 +112,13 @@ if __name__ == '__main__':
         rewards = [r for (s, a, r, _) in episode]
 
         is_success = 1 if episode[-1][3] else 0
-        if len(moving_successes) == window_size:
-            moving_successes.pop(0)
         moving_successes.append(is_success)
-        pbar.set_postfix({'success_rate': f'{np.mean(moving_successes):.2f}'})
+        success_rate = np.mean(moving_successes)
+        pbar.set_postfix({'eps': f'{epsilon:.2f}', 'success_rate': f'{success_rate:.2f}'})
+
+        success_rates.append(success_rate)
+        epsilons.append(epsilon)
+        episodes.append(i + 1)
 
         # for each step in the episode
         for t, (state, action, reward, _) in enumerate(episode):
@@ -128,6 +136,16 @@ if __name__ == '__main__':
 
                 # compute the Q value by just taking the average
                 Q[(state, action)] = total_return[(state, action)] / N[(state, action)]
+
+    plt.figure(figsize=(8, 5))
+    plt.plot(episodes, success_rates, label='Success Rate (moving average)')
+    plt.plot(episodes, epsilons, label='Epsilon')
+    plt.xlabel('Episode')
+    plt.ylabel('Success Rate')
+    plt.title('Monte Carlo Learning: Success Rate vs Episodes')
+    plt.grid(True, alpha=0.3)
+    plt.legend()
+    plt.show()
 
     policy = generate_policy(Q)
     show_policy_heatmap(policy, env)
