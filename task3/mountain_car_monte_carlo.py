@@ -92,7 +92,7 @@ if __name__ == '__main__':
     total_return = defaultdict(float)
     N = defaultdict(int)
 
-    window_size = 1000
+    window_size = 200
     moving_successes = deque(maxlen=window_size)
     moving_steps = deque(maxlen=window_size)
     success_rates = []
@@ -103,7 +103,7 @@ if __name__ == '__main__':
     num_iterations = 100_000
     pbar = tqdm(range(num_iterations))
     for i in pbar:
-        epsilon = max(0.1, 1 - (i / num_iterations) ** 2)
+        epsilon = 1 - (i / num_iterations) ** 2
         episode = generate_episode(Q, epsilon)
 
         all_state_action_pairs = [(s, a) for (s, a, r) in episode['data']]
@@ -148,6 +148,8 @@ if __name__ == '__main__':
 
     policy = generate_policy(Q)
     show_policy_heatmap(policy, env)
+    env.close()
 
     env = DiscreteMountainCar(bins=bins, render_mode='rgb_array')
     print(test_policy(policy, env))
+    env.close()
