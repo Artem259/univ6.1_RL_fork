@@ -101,6 +101,8 @@ if __name__ == '__main__':
     avg_steps = []
 
     num_iterations = 50_000
+    print(f"{max_episode_steps=}")
+    print(f"{window_size=}")
     pbar = tqdm(range(num_iterations))
     for i in pbar:
         epsilon = max(0.1, 1 - (i / num_iterations) ** 2)
