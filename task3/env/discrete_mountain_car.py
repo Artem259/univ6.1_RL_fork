@@ -64,26 +64,8 @@ class DiscreteMountainCar(gym.Env):
         """Return continuous observation values (position, velocity)."""
         return self.bins2observation(*self.state2bins(state))
 
-    def _normalize_with_edges(self, pos, vel):
-        # Normalize position to [0,1]
-        pos_norm = (pos - self.pos_edges[0]) / (self.pos_edges[-1] - self.pos_edges[0])
-        pos_norm = np.clip(pos_norm, 0.0, 1.0)
-
-        # Normalize velocity to [-1,1] (preserve direction)
-        vel_norm = 2 * (vel - self.vel_edges[0]) / (self.vel_edges[-1] - self.vel_edges[0]) - 1
-        vel_norm = np.clip(vel_norm, -1.0, 1.0)
-
-        return pos_norm, vel_norm
-
     def _compute_reward(self, state, reward, terminated):
-        pos, vel = self.state2observation(state)
-        potential_energy = np.cos(3 * pos) * 0.0025
-        kinetic_energy = 0.5 * vel ** 2
-
-        r = kinetic_energy - potential_energy  # simulate physics energy increase
-        if terminated:
-            r += 1000.0
-        return r
+        return 1 if terminated else 0
 
     def reset(self, *args, **kwargs):
         """Reset base env first, then update discrete internal state."""
