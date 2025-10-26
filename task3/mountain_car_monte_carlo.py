@@ -20,7 +20,7 @@ def epsilon_greedy_policy(state, Q, env, epsilon):
 
 
 def generate_episode(Q, epsilon):
-    episode = []
+    episode = {'data': [], 'steps': 0, 'success': 0}
     state, _ = env.reset()
 
     while True:
@@ -33,15 +33,16 @@ def generate_episode(Q, epsilon):
         terminated, truncated = False, False
         while next_state == state and not (terminated or truncated):
             next_state, reward, terminated, truncated, info = env.step(action)
-        # next_state, reward, terminated, truncated, info = env.step(action)
-        # t += 1
+            episode['steps'] += 1
 
         # store the state, action, reward in the episode list
-        episode.append((state, action, reward, terminated))
+        episode['data'].append((state, action, reward))
 
         # if the next state is a final state then break the loop else update the next state to the current
         # state
         if terminated or truncated:
+            if terminated:
+                episode['success'] = 1
             break
 
         state = next_state
@@ -89,62 +90,60 @@ if __name__ == '__main__':
 
     Q = defaultdict(float)
     total_return = defaultdict(float)
-
     N = defaultdict(int)
 
-    window_size = 100
+    window_size = 1000
     moving_successes = deque(maxlen=window_size)
+    moving_steps = deque(maxlen=window_size)
     success_rates = []
     epsilons = []
     episodes = []
+    avg_steps = []
 
-    # num_iterations = 100_000  # 15 min
-    num_iterations = 50_000
+    num_iterations = 100_000
     pbar = tqdm(range(num_iterations))
     for i in pbar:
         epsilon = max(0.1, 1 - (i / num_iterations) ** 2)
         episode = generate_episode(Q, epsilon)
 
-        # get all the state-action pairs in the episode
-        all_state_action_pairs = [(s, a) for (s, a, r, _) in episode]
+        all_state_action_pairs = [(s, a) for (s, a, r) in episode['data']]
+        rewards = [r for (s, a, r) in episode['data']]
 
-        # store all the rewards obtained in the episode in the rewards list
-        rewards = [r for (s, a, r, _) in episode]
-
-        is_success = 1 if episode[-1][3] else 0
-        moving_successes.append(is_success)
+        moving_successes.append(episode['success'])
         success_rate = np.mean(moving_successes)
-        pbar.set_postfix({'eps': f'{epsilon:.2f}', 'success_rate': f'{success_rate:.2f}'})
+
+        normalized_steps = episode['steps'] / max_episode_steps
+        moving_steps.append(normalized_steps)
+        avg_step_count = np.mean(moving_steps)
+
+        pbar.set_postfix({
+            'eps': f'{epsilon:.2f}',
+            'steps': f'{avg_step_count:.2f}',
+            'success_rate': f'{success_rate:.2f}',
+        })
 
         success_rates.append(success_rate)
         epsilons.append(epsilon)
         episodes.append(i + 1)
+        avg_steps.append(avg_step_count)
 
-        # for each step in the episode
-        for t, (state, action, reward, _) in enumerate(episode):
-
-            # if the state-action pair is occurring for the first time in the episode
+        for t, (state, action, reward) in enumerate(episode['data']):
             if not (state, action) in all_state_action_pairs[0:t]:
-                # compute the return R of the state-action pair as the sum of rewards
                 R = sum(rewards[t:])
-
-                # update total return of the state-action pair
-                total_return[(state, action)] = total_return[(state, action)] + R
-
-                # update the number of times the state-action pair is visited
+                total_return[(state, action)] += R
                 N[(state, action)] += 1
-
-                # compute the Q value by just taking the average
                 Q[(state, action)] = total_return[(state, action)] / N[(state, action)]
 
-    plt.figure(figsize=(8, 5))
-    plt.plot(episodes, success_rates, label='Success Rate (moving average)')
-    plt.plot(episodes, epsilons, label='Epsilon')
+    # === PLOTTING ===
+    plt.figure(figsize=(10, 6))
+    plt.plot(episodes, epsilons, label='Epsilon', color='orange', linestyle='--')
+    plt.plot(episodes, avg_steps, label='Steps (normalized moving average)', color='blue')
+    plt.plot(episodes, success_rates, label='Success Rate (moving average)', color='green')
     plt.xlabel('Episode')
-    plt.ylabel('Success Rate')
-    plt.title('Monte Carlo Learning: Success Rate vs Episodes')
+    plt.ylabel('Value')
+    plt.title('Performance Over Episodes')
     plt.grid(True, alpha=0.3)
-    plt.legend()
+    plt.legend(bbox_to_anchor=(1, 1), loc='upper left')
     plt.show()
 
     policy = generate_policy(Q)
