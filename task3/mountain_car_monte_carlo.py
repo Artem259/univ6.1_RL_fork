@@ -92,7 +92,7 @@ if __name__ == '__main__':
     total_return = defaultdict(float)
     N = defaultdict(int)
 
-    window_size = 200
+    window_size = 100
     moving_successes = deque(maxlen=window_size)
     moving_steps = deque(maxlen=window_size)
     success_rates = []
@@ -100,10 +100,10 @@ if __name__ == '__main__':
     episodes = []
     avg_steps = []
 
-    num_iterations = 100_000
+    num_iterations = 50_000
     pbar = tqdm(range(num_iterations))
     for i in pbar:
-        epsilon = 1 - (i / num_iterations) ** 2
+        epsilon = max(0.1, 1 - (i / num_iterations) ** 2)
         episode = generate_episode(Q, epsilon)
 
         all_state_action_pairs = [(s, a) for (s, a, r) in episode['data']]
