@@ -138,7 +138,7 @@ if __name__ == '__main__':
     plt.figure(figsize=(10, 6))
     plt.plot(episodes, epsilons, label='Epsilon', color='orange', linestyle='--')
     plt.plot(episodes, avg_steps, label='Steps (normalized moving average)', color='blue')
-    plt.plot(episodes, success_rates, label='Success Rate (moving average)', color='green')
+    plt.plot(episodes, success_rates, label='Success Rate (moving average)', color='red')
     plt.xlabel('Episode')
     plt.ylabel('Value')
     plt.title('Performance Over Episodes')
